@@ -9,6 +9,7 @@ PixelBoost AI is a production-ready React and Vite website for private image enh
 - **Image Compressor** — JPG, PNG, and WebP input; adjustable lossy quality; output format controls; size comparison; transparency-safe PNG/WebP output.
 - **Image Converter** — conversions between JPG, PNG, and WebP, with a selectable background when exporting transparent images to JPG.
 - **Resize Image** — exact dimensions, aspect-ratio locking, percentage mode, presets, and high-quality Pica resampling.
+- **Daily credit system** — 10 free local credits per day, automatic midnight refill, cross-tab sync, clear costs, and automatic refunds after failed processing.
 - Responsive navigation, accessible controls, useful tool content, policy pages, 404 page, SEO metadata, structured data, sitemap, manifest, and disabled-by-default ad placements.
 
 ## Technology
@@ -111,7 +112,7 @@ To finish Auto ads:
 4. In **Privacy & messaging**, configure Google's certified consent message for applicable visitors, including the EEA, UK, and Switzerland.
 5. Confirm that `https://your-domain.example/ads.txt` displays the Google seller declaration.
 
-Optional manual responsive units are prepared in the homepage and AI tool layouts. Create two display ad units in AdSense and add their numeric slot IDs in Vercel:
+Optional manual responsive units are prepared between homepage sections and below every image-tool workspace. Create two display ad units in AdSense and add their numeric slot IDs in Vercel:
 
 ```env
 VITE_ADS_ENABLED=true
@@ -121,6 +122,8 @@ VITE_ADSENSE_SLOT_TOOL=YOUR_TOOL_SLOT_ID
 ```
 
 Manual slots render nothing until valid numeric IDs are provided, so no fake ads or empty placeholder boxes appear. Auto ads do not require these slot IDs.
+
+Do not place standard AdSense units inside custom popups. For an optional rewarded-ad experience, use AdSense's official Offerwall controls in **Privacy & messaging** after the site is approved.
 
 ## Deploy to Vercel
 

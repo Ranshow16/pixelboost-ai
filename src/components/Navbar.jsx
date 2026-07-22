@@ -2,6 +2,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import Brand from "./Brand";
+import CreditStatus from "./CreditStatus";
 
 const toolLinks = [
   ["Enhance", "/ai-image-enhancer"],
@@ -31,6 +32,7 @@ export default function Navbar() {
             About
           </NavLink>
         </nav>
+        <CreditStatus />
         <NavLink className="button button--small nav-cta" to="/ai-image-enhancer">
           Enhance image
         </NavLink>

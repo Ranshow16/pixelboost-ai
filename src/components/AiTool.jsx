@@ -10,6 +10,8 @@ import ToolContent from "./ToolContent";
 import UploadZone from "./UploadZone";
 import useImageFile from "../hooks/useImageFile";
 import useObjectUrl from "../hooks/useObjectUrl";
+import { CREDIT_COSTS } from "../context/credits";
+import useCredits from "../context/useCredits";
 import { AI_LIMITS, dataUrlToBlob, downloadBlob, humanizeError, makeOutputName } from "../utils/image";
 
 export default function AiTool({ mode }) {
@@ -43,6 +45,7 @@ export default function AiTool({ mode }) {
   const [backend, setBackend] = useState("");
   const [zoom, setZoom] = useState(1);
   const abortRef = useRef(null);
+  const { credits, consumeCredits, refundCredits } = useCredits();
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -64,6 +67,10 @@ export default function AiTool({ mode }) {
 
   const processImage = async () => {
     if (!asset || busy) return;
+    if (!consumeCredits(CREDIT_COSTS.ai)) {
+      setError(`You need ${CREDIT_COSTS.ai} credits for this AI tool. You have ${credits}; your free balance resets at midnight.`);
+      return;
+    }
     setBusy(true);
     setError("");
     clearUrl();
@@ -84,6 +91,7 @@ export default function AiTool({ mode }) {
       setResultBlob(blob);
       setBackend(result.backend);
     } catch (processingError) {
+      refundCredits(CREDIT_COSTS.ai);
       if (!controller.signal.aborted) setError(humanizeError(processingError, "AI processing failed. Try a smaller image."));
     } finally {
       if (!controller.signal.aborted) setBusy(false);
@@ -130,7 +138,7 @@ export default function AiTool({ mode }) {
                 {busy ? <ProgressBar value={progress} label={status} /> : (
                   <div className="process-panel">
                     <div><b>2× ESRGAN Slim</b><span>{asset.width} × {asset.height} → {outputDimensions.width} × {outputDimensions.height}</span></div>
-                    <button className="button" type="button" onClick={processImage}><Sparkles size={18} /> {copy.action}</button>
+                    <button className="button" type="button" onClick={processImage}><Sparkles size={18} /> {copy.action} <span className="button-credit">{CREDIT_COSTS.ai} credits</span></button>
                   </div>
                 )}
               </div>
@@ -140,7 +148,7 @@ export default function AiTool({ mode }) {
           </div>
         )}
       </section>
-      <AdPlaceholder label="Advertisement after image tool" slot={import.meta.env.VITE_ADSENSE_SLOT_TOOL} />
+      <AdPlaceholder slot={import.meta.env.VITE_ADSENSE_SLOT_TOOL} />
       <ToolContent
         title={isEnhancer ? "Real enhancement, without the upload" : "More pixels from a real neural model"}
         intro={isEnhancer ? "ESRGAN Slim analyzes local patterns to reconstruct a sharper 2× image. It is useful for small graphics, illustrations, and reasonably clear photos." : "Unlike a standard resize, neural super-resolution estimates useful high-resolution patterns learned from image data."}

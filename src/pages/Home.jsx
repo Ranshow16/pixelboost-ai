@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronDown, FileDown, Gauge, Image, LockKeyhole, Maximize2, RefreshCw, ShieldCheck, Sparkles, UploadCloud, WandSparkles, Zap } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Clock3, Coins, FileDown, Gauge, Image, LockKeyhole, Maximize2, RefreshCw, ShieldCheck, Sparkles, UploadCloud, WandSparkles, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import AdPlaceholder from "../components/AdPlaceholder";
 import Seo from "../components/Seo";
@@ -32,9 +32,9 @@ export default function Home() {
           <div className="hero-copy">
             <span className="announcement"><i /><b>Private by design</b><em />Every pixel stays on your device</span>
             <h1>Sharper images.<br /><span>Zero uploads.</span></h1>
-            <p>Enhance, upscale, compress, convert, and resize images with professional tools that work entirely inside your browser.</p>
+            <p>Enhance, upscale, compress, convert, and resize images with professional tools that work entirely inside your browser. Start with 10 free credits every day.</p>
             <div className="hero-actions"><Link className="button button--large" to="/ai-image-enhancer"><Sparkles size={19} /> Enhance an image</Link><a className="button button--ghost button--large" href="#tools">Explore all tools <ArrowRight size={18} /></a></div>
-            <div className="hero-trust"><span><Check size={15} /> No account</span><span><Check size={15} /> No watermark</span><span><Check size={15} /> Free to use</span></div>
+            <div className="hero-trust"><span><Check size={15} /> No account</span><span><Check size={15} /> No watermark</span><span><Check size={15} /> 10 credits daily</span></div>
           </div>
           <div className="hero-product" aria-label="PixelBoost AI local processing preview">
             <div className="product-window">
@@ -62,7 +62,21 @@ export default function Home() {
         <div className="tool-grid">{tools.map((tool) => <ToolCard key={tool.path} {...tool} />)}<Link className="tool-card tool-card--privacy" to="/privacy"><div className="tool-card__top"><span className="tool-card__icon"><LockKeyhole size={23} /></span><small>Promise</small></div><h3>Your files stay yours</h3><p>Learn exactly how local processing protects every image.</p><span className="tool-card__link">Read our privacy policy <ArrowRight size={17} /></span></Link></div>
       </section>
 
-      <AdPlaceholder label="Advertisement between content sections" slot={import.meta.env.VITE_ADSENSE_SLOT_HOME} />
+      <AdPlaceholder slot={import.meta.env.VITE_ADSENSE_SLOT_HOME} />
+
+      <section className="section container credit-showcase">
+        <div className="credit-showcase__intro">
+          <span className="credit-showcase__icon"><Coins size={28} /></span>
+          <span className="eyebrow">Simple, fair access</span>
+          <h2>Professional image tools, refreshed every day.</h2>
+          <p>Daily credits keep the experience fast and sustainable while giving every visitor useful image processing without an account.</p>
+        </div>
+        <div className="credit-showcase__grid">
+          <article><span><Clock3 /></span><b>10 free credits</b><p>Your balance resets automatically at midnight on your device.</p></article>
+          <article><span><Sparkles /></span><b>3 credits for AI</b><p>Enhancement and neural 2× upscaling use the larger AI allowance.</p></article>
+          <article><span><Zap /></span><b>1 credit for essentials</b><p>Compress, convert, and resize images for one credit per result.</p></article>
+        </div>
+      </section>
 
       <section className="section section--tinted"><div className="container benefits-grid"><div className="benefits-visual"><div className="privacy-orbit"><span><LockKeyhole size={30} /></span><i className="orbit-dot orbit-dot--one" /><i className="orbit-dot orbit-dot--two" /><i className="orbit-dot orbit-dot--three" /></div><div className="privacy-stat"><b>0</b><span>images uploaded<br />to our servers</span></div></div><div className="benefits-copy"><span className="eyebrow">Privacy is the feature</span><h2>Your image never takes a trip across the internet.</h2><p>Traditional online editors upload your file before doing any work. PixelBoost AI uses modern browser capabilities to process it on the device already in your hands.</p><ul><li><ShieldCheck /><span><b>No server uploads</b>Your image stays in local browser memory.</span></li><li><LockKeyhole /><span><b>No image storage</b>There is no gallery, history, or cloud copy.</span></li><li><Zap /><span><b>No account required</b>Open a tool and start immediately.</span></li></ul><Link className="text-link" to="/privacy">See how privacy works <ArrowRight size={17} /></Link></div></div></section>
 
