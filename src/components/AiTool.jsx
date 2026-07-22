@@ -45,7 +45,7 @@ export default function AiTool({ mode }) {
   const [backend, setBackend] = useState("");
   const [zoom, setZoom] = useState(1);
   const abortRef = useRef(null);
-  const { credits, consumeCredits, refundCredits } = useCredits();
+  const { credits, completeCredits, refundCredits, reserveCredits } = useCredits();
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -67,8 +67,15 @@ export default function AiTool({ mode }) {
 
   const processImage = async () => {
     if (!asset || busy) return;
-    if (!consumeCredits(CREDIT_COSTS.ai)) {
-      setError(`You need ${CREDIT_COSTS.ai} credits for this AI tool. You have ${credits}; your free balance resets at midnight.`);
+    let reservation;
+    try {
+      reservation = await reserveCredits(CREDIT_COSTS.ai);
+    } catch {
+      setError("We could not check your account credits. Please try again.");
+      return;
+    }
+    if (!reservation) {
+      setError(`You need ${CREDIT_COSTS.ai} credits for this AI tool. You have ${credits}; your free balance resets automatically each day.`);
       return;
     }
     setBusy(true);
@@ -90,8 +97,9 @@ export default function AiTool({ mode }) {
       setBlob(blob);
       setResultBlob(blob);
       setBackend(result.backend);
+      await completeCredits(reservation);
     } catch (processingError) {
-      refundCredits(CREDIT_COSTS.ai);
+      await refundCredits(reservation);
       if (!controller.signal.aborted) setError(humanizeError(processingError, "AI processing failed. Try a smaller image."));
     } finally {
       if (!controller.signal.aborted) setBusy(false);

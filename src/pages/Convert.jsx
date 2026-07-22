@@ -22,7 +22,7 @@ export default function Convert() {
   const [quality, setQuality] = useState(90);
   const [resultBlob, setResultBlob] = useState(null);
   const [busy, setBusy] = useState(false);
-  const { credits, consumeCredits, refundCredits } = useCredits();
+  const { credits, completeCredits, refundCredits, reserveCredits } = useCredits();
 
   const availableFormats = useMemo(() => Object.entries(labels).filter(([type]) => type !== asset?.file.type), [asset]);
 
@@ -37,8 +37,14 @@ export default function Convert() {
 
   const convert = async () => {
     if (!asset || busy) return;
-    if (!consumeCredits(CREDIT_COSTS.standard)) {
-      setError(`You have ${credits} credits left. Your free balance resets at midnight.`); return;
+    let reservation;
+    try {
+      reservation = await reserveCredits(CREDIT_COSTS.standard);
+    } catch {
+      setError("We could not check your account credits. Please try again."); return;
+    }
+    if (!reservation) {
+      setError(`You have ${credits} credits left. Your free balance resets automatically each day.`); return;
     }
     setBusy(true); setError(""); clearResult();
     try {
@@ -46,9 +52,10 @@ export default function Convert() {
       const canvas = createCanvasFromImage(image, asset.width, asset.height, { background: format === "image/jpeg" ? background : null });
       const blob = await canvasToBlob(canvas, format, quality / 100);
       setResultBlob(blob); setBlob(blob);
+      await completeCredits(reservation);
       canvas.width = 0; canvas.height = 0;
     } catch (processingError) {
-      refundCredits(CREDIT_COSTS.standard);
+      await refundCredits(reservation);
       setError(humanizeError(processingError, "Conversion failed. Try a smaller image."));
     } finally { setBusy(false); }
   };

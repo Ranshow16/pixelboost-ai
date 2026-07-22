@@ -24,7 +24,7 @@ export default function Resize() {
   const [locked, setLocked] = useState(true);
   const [resultBlob, setResultBlob] = useState(null);
   const [busy, setBusy] = useState(false);
-  const { credits, consumeCredits, refundCredits } = useCredits();
+  const { credits, completeCredits, refundCredits, reserveCredits } = useCredits();
 
   useEffect(() => {
     if (asset) { setWidth(asset.width); setHeight(asset.height); setPercent(100); }
@@ -42,8 +42,14 @@ export default function Resize() {
     if (!width || !height || width * height > maxOutputPixels || Math.max(width, height) > 12000) {
       setError("Choose an output up to 40 megapixels and 12,000px on either side."); return;
     }
-    if (!consumeCredits(CREDIT_COSTS.standard)) {
-      setError(`You have ${credits} credits left. Your free balance resets at midnight.`); return;
+    let reservation;
+    try {
+      reservation = await reserveCredits(CREDIT_COSTS.standard);
+    } catch {
+      setError("We could not check your account credits. Please try again."); return;
+    }
+    if (!reservation) {
+      setError(`You have ${credits} credits left. Your free balance resets automatically each day.`); return;
     }
     setBusy(true); setError(""); clearResult();
     try {
@@ -55,8 +61,9 @@ export default function Resize() {
       const blob = await pica.toBlob(canvas, type, type === "image/png" ? undefined : 0.92);
       if (!blob) throw new Error("Your browser could not export the resized image.");
       setResultBlob(blob); setBlob(blob); canvas.width = 0; canvas.height = 0;
+      await completeCredits(reservation);
     } catch (processingError) {
-      refundCredits(CREDIT_COSTS.standard);
+      await refundCredits(reservation);
       setError(humanizeError(processingError, "Resize failed. Try smaller dimensions."));
     } finally { setBusy(false); }
   };

@@ -25,15 +25,21 @@ export default function Compress() {
   const [format, setFormat] = useState("image/webp");
   const [resultBlob, setResultBlob] = useState(null);
   const [busy, setBusy] = useState(false);
-  const { credits, consumeCredits, refundCredits } = useCredits();
+  const { credits, completeCredits, refundCredits, reserveCredits } = useCredits();
 
   const reset = () => { clear(); clearUrl(); setResultBlob(null); setError(""); };
   const chooseFile = async (file) => { reset(); await selectFile(file); };
 
   const compress = async () => {
     if (!asset || busy) return;
-    if (!consumeCredits(CREDIT_COSTS.standard)) {
-      setError(`You have ${credits} credits left. Your free balance resets at midnight.`); return;
+    let reservation;
+    try {
+      reservation = await reserveCredits(CREDIT_COSTS.standard);
+    } catch {
+      setError("We could not check your account credits. Please try again."); return;
+    }
+    if (!reservation) {
+      setError(`You have ${credits} credits left. Your free balance resets automatically each day.`); return;
     }
     setBusy(true); setError(""); clearUrl(); setResultBlob(null);
     try {
@@ -42,9 +48,10 @@ export default function Compress() {
       const canvas = createCanvasFromImage(image, asset.width, asset.height, { background });
       const blob = await canvasToBlob(canvas, format, quality / 100);
       setResultBlob(blob); setBlob(blob);
+      await completeCredits(reservation);
       canvas.width = 0; canvas.height = 0;
     } catch (processingError) {
-      refundCredits(CREDIT_COSTS.standard);
+      await refundCredits(reservation);
       setError(humanizeError(processingError, "Compression failed. Try a smaller image."));
     } finally { setBusy(false); }
   };

@@ -9,7 +9,8 @@ PixelBoost AI is a production-ready React and Vite website for private image enh
 - **Image Compressor** — JPG, PNG, and WebP input; adjustable lossy quality; output format controls; size comparison; transparency-safe PNG/WebP output.
 - **Image Converter** — conversions between JPG, PNG, and WebP, with a selectable background when exporting transparent images to JPG.
 - **Resize Image** — exact dimensions, aspect-ratio locking, percentage mode, presets, and high-quality Pica resampling.
-- **Daily credit system** — 10 free local credits per day, automatic midnight refill, cross-tab sync, clear costs, and automatic refunds after failed processing.
+- **Optional accounts** — email/password and Google sign-in through Supabase Auth, with secure account-backed daily credit balances.
+- **Daily credit system** — 10 free credits per day, guest-device or signed-in synchronization, clear costs, and automatic refunds after failed processing.
 - Responsive navigation, accessible controls, useful tool content, policy pages, 404 page, SEO metadata, structured data, sitemap, manifest, and disabled-by-default ad placements.
 
 ## Technology
@@ -21,6 +22,7 @@ PixelBoost AI is a production-ready React and Vite website for private image enh
 - Pica
 - React Dropzone
 - Lucide React
+- Supabase Auth and PostgreSQL Row Level Security
 - Standard CSS (no runtime CSS framework)
 
 ## Privacy approach
@@ -96,9 +98,26 @@ VITE_ADSENSE_SLOT_HOME=
 VITE_ADSENSE_SLOT_TOOL=
 VITE_ANALYTICS_ID=
 VITE_SITE_URL=https://your-domain.example
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
+VITE_GOOGLE_AUTH_ENABLED=false
 ```
 
 Values prefixed with `VITE_` are public at build time. Never place secrets in them.
+
+## Accounts and secure credits
+
+Accounts are optional: guests retain a device-local balance, while signed-in visitors receive a server-validated daily balance that follows them across devices. Image files remain local to the browser in both modes.
+
+To configure accounts in a new Supabase project:
+
+1. Run `supabase/schema.sql` in the Supabase SQL Editor.
+2. Add the project URL and publishable key to the two `VITE_SUPABASE_*` variables above.
+3. Set the Supabase Auth Site URL to the production origin and add local development redirect URLs.
+4. Enable email/password and any desired OAuth providers in Supabase Auth.
+5. For Google sign-in, register Supabase's `/auth/v1/callback` URL in a Google Cloud Web OAuth client, then save its client ID and secret in Supabase. Set `VITE_GOOGLE_AUTH_ENABLED=true` only after the provider works. Never add that Google client secret to a Vite environment variable.
+
+The SQL schema enables Row Level Security and exposes only authenticated RPC functions for reserving, completing, and refunding credits. The browser never receives database administrator credentials.
 
 ## Google AdSense
 
